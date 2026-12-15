@@ -34,6 +34,7 @@ setup(
     package_dir={"": "src"},
     package_data={"aware": ["cards/*.yaml"]},
     python_requires=">=3.9,<3.13",
+    extras_require={"anni": ["deepmark-anni>=0.1.1,<0.2"]},
     install_requires=[
         "torch==2.14.1",
         "torchaudio==2.11.0",

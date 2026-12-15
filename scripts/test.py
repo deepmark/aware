@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 import librosa
 from pathlib import Path
@@ -11,6 +12,16 @@ import logging
 logger.setLevel(logging.DEBUG)
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--anni", action="store_true", help="Measure watermark noticeability with ANNI")
+    anni = None
+    if parser.parse_args().anni:
+        try:
+            from anni import ANNI
+        except ImportError:
+            parser.error("Install deepmark-anni to use --anni")
+        anni = ANNI()
+
     attack_list = [ NoAttack(), PCMBitDepthConversion(8),  
                     MP3Compression(9), MP3Compression(0), 
                     DeleteSamples(0.5), TimeStretch(0.7),TimeStretch(1.5), PitchShift(cents=10),
@@ -85,8 +96,13 @@ def main():
             logger.debug(f"STOI : {stoi_}")
         else:
             logger.debug("Not enough speach contnent for calculating STOI")
-        
 
+        if anni is not None:
+            try:
+                for name, score in anni(audio, watermarked_audio, sr=sr).items():
+                    rec.setdefault(f"ANNI {name}", []).append(score)
+            except ValueError as exc:
+                logger.warning("Skipping ANNI for %s: %s", audio_file_path.name, exc)
 
         for attack in attack_list:
             name = attack.name

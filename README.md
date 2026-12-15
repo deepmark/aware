@@ -66,6 +66,19 @@ pesq = pesq_metric(watermarked_signal, signal, 16000)
 print(f"PESQ: {pesq:.2f}")
 ```
 
+Optional [ANNI](https://github.com/deepmark/anni) scores (`pip install deepmark-anni`) estimate how noticeable the watermark is.
+Lower `D_med` (typical) and `D_peak` (peak) mean less noticeable changes.
+
+```python
+from anni import ANNI
+
+anni = ANNI()
+print(anni(signal, watermarked_signal, sr=sample_rate))
+```
+
+Run `python scripts/test.py --anni` to include ANNI in the benchmark.
+The benchmark needs audio in `libri/`, `pyrubberband`, FFmpeg and Rubber Band.
+
 ## License
 
 This project is licensed under the terms of the MIT license.
@@ -73,16 +86,16 @@ This project is licensed under the terms of the MIT license.
 ## Citation
 If you find this repository useful, we’d greatly appreciate it if you could give it a star ⭐.
 
-Please cite our work if you use it in your research.
+Please cite our [EUSIPCO 2026 paper](https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0000741.pdf) ([arXiv](https://arxiv.org/abs/2510.17512)).
 
-```
-@article{pavlović2025aware,
-      title={AWARE: Audio Watermarking with Adversarial Resistance to Edits}, 
-      author={Kosta Pavlović and Lazar Stanarević and Petar Nedić and Slavko Kovačević and Igor Djurović},
-      year={2025},
-      eprint={2510.17512},
-      archivePrefix={arXiv},
-      primaryClass={cs.SD},
-      url={https://arxiv.org/abs/2510.17512}, 
+```bibtex
+@inproceedings{pavlovic2026aware,
+  title     = {{AWARE}: Audio Watermarking via Adversarial Resistance to Edits},
+  author    = {Pavlović, Kosta and Stanarević, Lazar and Nedić, Petar and Nešović, Elena and Kovačević, Slavko and Djurović, Igor},
+  booktitle = {2026 34th European Signal Processing Conference (EUSIPCO)},
+  year      = {2026},
+  address   = {Bruges, Belgium},
+  pages     = {741--745},
+  url       = {https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0000741.pdf}
 }
 ```
