@@ -22,7 +22,7 @@ class PatternDecoder(BasePatternProcessor):
         elif self.encoder_mode == 'bits':
             return self._detect_binary(detected_values, self.threshold)
         else:
-            raise ValueError(f"Invalid mode: {self.mode}")
+            raise ValueError(f"Invalid mode: {self.encoder_mode}")
 
     def _detect_binary(self, detected_values: np.ndarray, threshold: float = 0.5) -> np.ndarray:
         """
