@@ -43,7 +43,7 @@ def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetecto
         max_act = 0
         all_watermarks = []
         all_acts = []
-        while start + chunk_duration < len(audio):
+        while start + chunk_duration <= len(audio):
             audio_ = audio[start:start+chunk_duration]
             start += step
 
