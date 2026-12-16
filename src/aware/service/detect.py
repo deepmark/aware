@@ -7,13 +7,14 @@ from aware.utils.utils import BRH_activation_to_probability
 
 def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetector):
     """
-    Detects the presence of a watermark in audio data and returns the detection decision, extracted watermark, and confidence statistics.
+    Detect a watermark in mono audio.
 
     Args:
         audio (np.ndarray): The audio data.
         sample_rate (int): Sampling rate of the audio.
     Returns:
-        watermark bits
+        Watermark bits and confidence. For AWARE(20bps) clips shorter than
+        16,128 samples, these are an empty array and 0.0.
     """
     pattern_postprocess_pipeline = [PatternDecoder(encoder_mode=detector.pattern_mode, threshold=detector.threshold)]
     
@@ -43,7 +44,7 @@ def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetecto
         max_act = 0
         all_watermarks = []
         all_acts = []
-        while start + chunk_duration < len(audio):
+        while start + chunk_duration <= len(audio):
             audio_ = audio[start:start+chunk_duration]
             start += step
 
@@ -74,7 +75,7 @@ def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetecto
                 start += 22
 
         if len(all_acts) == 0:
-            return np.array([]), 0.0, 0
+            return np.array([]), 0.0
 
         if len(wms_final_round) == 0:
             best_idx = int(np.argmax(all_acts))

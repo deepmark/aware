@@ -47,7 +47,7 @@ def embed_watermark(audio: np.ndarray, sample_rate: int, watermark_bits:bytes | 
             logger.error(f"Signal you provided doesn't contain any speach. Please provide signal that contains speach.")
             raise ValueError(f"Signal you provided doesn't contain any speach. Please provide signal that contains speach.")
 
-        audio_mx = np.max(audio)
+        audio_mx = np.max(np.abs(audio))
         
         watermarked_audio = model.embed(audio, sample_rate, watermark)
 
@@ -71,7 +71,7 @@ def embed_watermark(audio: np.ndarray, sample_rate: int, watermark_bits:bytes | 
             if len(audio_) < step:
                 audio_ = np.pad(audio_, (0, step - len(audio_)), mode='constant')
 
-            audio_mx = np.max(audio_)
+            audio_mx = np.max(np.abs(audio_))
             
             watermarked_audio = model.embed(audio_, sample_rate, watermark)
 

@@ -2,7 +2,6 @@ from aware.interfaces.audio import BaseAudioProcessor
 import torch
 import numpy as np
 import webrtcvad
-import resampy
 from typing import Any, List, Union
 
 class WaveformNormalizer(BaseAudioProcessor):
