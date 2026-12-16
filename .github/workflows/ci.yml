@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     name: AWARE (Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Python 3.9 is unavailable on 26.04.
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -17,10 +17,10 @@ jobs:
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Build and check distributions
