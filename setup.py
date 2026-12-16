@@ -44,7 +44,7 @@ setup(
         "soundfile==0.13.1; python_version < '3.10'",
         "soundfile==0.14.0; python_version >= '3.10'",
         "pesq==0.0.4",
-        "pyyaml==6.0.3",
+        "pyyaml==6.0.4",
         "pystoi==0.4.1",
         "webrtcvad==2.0.10"
     ]
