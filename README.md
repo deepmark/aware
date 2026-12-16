@@ -5,8 +5,8 @@
 pip install aware
 ```
 
-AWARE runs on Python 3.9 to 3.12. `webrtcvad` (and, on Python 3.12, `matplotlib`)
-is built from source during the install, so a C compiler and the Python headers
+AWARE runs on Python 3.9 to 3.12. `webrtcvad` is built from source during
+the install, so a C compiler and the Python headers
 are needed (`sudo apt-get install build-essential python3-dev` on Debian/Ubuntu).
 
 For development, install from a clone in editable mode:
