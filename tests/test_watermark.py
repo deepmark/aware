@@ -23,3 +23,12 @@ def test_watermark_roundtrip(name, tmp_path):
     recovered, confidence = detect_watermark(decoded, rate, detector)
     np.testing.assert_array_equal(recovered, bits)
     assert confidence >= 0.5
+
+
+@pytest.mark.parametrize("samples", [16000, 16127])
+def test_short_segment_returns_no_watermark(samples):
+    _, detector = load(name="AWARE(20bps)")
+    audio = np.zeros(samples, dtype=np.float32)
+    bits, confidence = detect_watermark(audio, 16000, detector)
+    assert bits.size == 0
+    assert confidence == 0.0
