@@ -1,0 +1,38 @@
+name: CI
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: AWARE (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04  # Python 3.9 is unavailable on 26.04.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12"]
+    env:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and check distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Install the wheel in a clean environment and run tests
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir dist/*.whl pytest
+          python -m pip check
+          python -m pytest -q tests

@@ -4,38 +4,55 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
+    target-branch: "dev"
     directories:
       - "/"
     schedule:
       interval: "weekly"
       day: "monday"
     groups:
-      security:
-        applies-to: "security-updates"
-        patterns: ["*"]
       minor-and-patch:
         applies-to: "version-updates"
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # Major upgrades need deliberate migration; security fixes are unaffected.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "pip"
+    target-branch: "dev"
     directories:
       - "/"
     schedule:
       interval: "weekly"
       day: "monday"
     groups:
-      security:
-        applies-to: "security-updates"
-        patterns: ["*"]
       minor-and-patch:
         applies-to: "version-updates"
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # Major upgrades need deliberate migration; security fixes are unaffected.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # webrtcvad 2.0.10 still imports pkg_resources.
+      - dependency-name: "setuptools"
+        versions: [">=82"]
+
+  # Security updates always use the default branch. Disable only version PRs here.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: "security-updates"
+        patterns: ["*"]
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: "security-updates"
+        patterns: ["*"]
