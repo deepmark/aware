@@ -79,6 +79,12 @@ print(anni(signal, watermarked_signal, sr=sample_rate))
 Run `python scripts/test.py --anni` to include ANNI in the benchmark.
 The benchmark needs audio in `libri/`, `pyrubberband`, FFmpeg and Rubber Band.
 
+## Mel spectrogram demo
+
+Place `input.wav` in the repository root and run `python src/aware/detection/modules/mel.py`
+from there. With Matplotlib installed (`pip install matplotlib`), the demo also saves
+`mel_spectrogram.pdf`.
+
 ## License
 
 This project is licensed under the terms of the MIT license.

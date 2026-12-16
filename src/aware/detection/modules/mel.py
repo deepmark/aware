@@ -239,14 +239,16 @@ class MelFilterBankLayerEinsum(nn.Module):
 # Example usage and test function
 def test_mel_layer():
     """Test the mel filter bank layer"""
-    sample_rate = 44100
+    import soundfile as sf
+
     n_fft = 2048
     n_mels = 128
-    
-    # Create test data
-    import torchaudio
-    waveform, sr = torchaudio.load('input.wav')
-    stft = torch.stft(waveform, n_fft=n_fft, hop_length=n_fft//4, window=torch.hann_window(n_fft), return_complex=True)
+    samples, sample_rate = sf.read("input.wav", dtype="float32", always_2d=True)
+    waveform = torch.from_numpy(samples.T)
+    stft = torch.stft(
+        waveform, n_fft=n_fft, hop_length=n_fft // 4,
+        window=torch.hann_window(n_fft), pad_mode="constant", return_complex=True,
+    )
     stft_mag = torch.abs(stft)
     
     # Test both implementations
@@ -261,25 +263,23 @@ def test_mel_layer():
     print(f"Output shape: {mel_spec1.shape}")
     print(f"Results match: {torch.allclose(mel_spec1, mel_spec2, atol=1e-10)}")
 
-    mel_layer_tf = TFMelFilterBankLayer(sample_rate, n_fft, n_mels)
-    mel_spec_tf = mel_layer_tf(stft_mag.numpy())
-    mel_spec_tf = torch.from_numpy(mel_spec_tf.numpy())
-    
-    print(f"TF Output shape: {mel_spec_tf.shape}")
-    print(f"TF Results match: {torch.allclose(mel_spec1, mel_spec_tf, atol=1e-10)}")
-
     return mel_spec2
 
 if __name__ == "__main__":
     mel_spec = test_mel_layer()
 
-    import matplotlib.pyplot as plt
-    
-    plt.figure(figsize=(10, 4))
-    plt.imshow(mel_spec[0].numpy(), aspect='auto', origin='lower')
-    plt.colorbar(label='Magnitude')
-    plt.title('Mel Spectrogram')
-    plt.xlabel('Time')
-    plt.ylabel('Mel Bins')
-    plt.tight_layout()
-    plt.savefig('mel_spectrogram.pdf')
+    try:
+        import matplotlib.pyplot as plt
+    except ModuleNotFoundError as exc:
+        if exc.name != "matplotlib":
+            raise
+        print("Install matplotlib to save mel_spectrogram.pdf.")
+    else:
+        plt.figure(figsize=(10, 4))
+        plt.imshow(mel_spec[0].numpy(), aspect='auto', origin='lower')
+        plt.colorbar(label='Magnitude')
+        plt.title('Mel Spectrogram')
+        plt.xlabel('Time')
+        plt.ylabel('Mel Bins')
+        plt.tight_layout()
+        plt.savefig('mel_spectrogram.pdf')
