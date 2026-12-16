@@ -7,13 +7,14 @@ from aware.utils.utils import BRH_activation_to_probability
 
 def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetector):
     """
-    Detects the presence of a watermark in audio data and returns the detection decision, extracted watermark, and confidence statistics.
+    Detects a watermark in mono audio.
 
     Args:
         audio (np.ndarray): The audio data.
         sample_rate (int): Sampling rate of the audio.
     Returns:
-        watermark bits
+        Watermark bits and confidence. In segmented mode, clips shorter than
+        one second return an empty array and zero confidence.
     """
     pattern_postprocess_pipeline = [PatternDecoder(encoder_mode=detector.pattern_mode, threshold=detector.threshold)]
     
@@ -37,13 +38,18 @@ def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetecto
 
     elif detector.mode_name == "segments":
     
-        chunk_duration = sample_rate+128
+        chunk_duration = sample_rate + 128
+        # Longer zero padding can cause false positives on subsecond clips.
+        if len(audio) < sample_rate:
+            return np.array([], dtype=np.int32), 0.0
+        if len(audio) < chunk_duration:
+            audio = np.pad(audio, (0, chunk_duration - len(audio)))
+
         step = chunk_duration//24
         start = 0
-        max_act = 0
         all_watermarks = []
         all_acts = []
-        while start + chunk_duration < len(audio):
+        while start + chunk_duration <= len(audio):
             audio_ = audio[start:start+chunk_duration]
             start += step
 
@@ -72,9 +78,6 @@ def detect_watermark(audio: np.ndarray, sample_rate: int, detector: AWAREDetecto
                 start += (idx+9)
             else:
                 start += 22
-
-        if len(all_acts) == 0:
-            return np.array([]), 0.0, 0
 
         if len(wms_final_round) == 0:
             best_idx = int(np.argmax(all_acts))
